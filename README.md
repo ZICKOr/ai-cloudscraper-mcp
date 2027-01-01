@@ -61,9 +61,31 @@ This package includes an MCP (Model Context Protocol) server that exposes Cloudf
 
 ## Installation
 
-```bash
-pip install -e .
+### One-Line Install (Recommended)
+
+**Windows (PowerShell):**
+```powershell
+irm https://raw.githubusercontent.com/ZICKOr/ai-cloudscraper-mcp/main/scripts/install.ps1 | iex
 ```
+
+**Linux/macOS (bash):**
+```bash
+curl -fsSL https://raw.githubusercontent.com/ZICKOr/ai-cloudscraper-mcp/main/scripts/install.sh | bash
+```
+
+The installer will:
+1. ✅ Check Python 3.10+ and pip
+2. ✅ Install `ai-cloudscraper-mcp` package via pip
+3. ✅ Auto-detect and configure MCP for: OpenCode, Claude Desktop, Cursor, Continue.dev, VS Code
+4. ✅ Verify installation
+
+### Manual Install
+
+```bash
+pip install ai-cloudscraper-mcp
+```
+
+Then configure your agent manually (see below).
 
 This installs the `ai-cloudscraper-mcp` command.
 
