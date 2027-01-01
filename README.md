@@ -2,54 +2,7 @@
 
 > **MCP Server for Cloudflare Bypass** — Expose `ai-cloudscraper` as callable tools for any AI agent (OpenCode, Claude Desktop, Cursor, Continue, etc.)
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                         ai-cloudscraper-mcp Architecture                     │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
-│   ┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐  │
-│   │   Claude    │    │   Cursor    │    │  OpenCode   │    │  Continue   │  │
-│   │  Desktop    │    │             │    │             │    │   .dev      │  │
-│   └──────┬──────┘    └──────┬──────┘    └──────┬──────┘    └──────┬──────┘  │
-│          │                  │                  │                  │          │
-│          │      MCP Protocol (JSON-RPC over stdio/HTTP)            │          │
-│          ▼                  ▼                  ▼                  ▼          │
-│   ┌─────────────────────────────────────────────────────────────────────┐   │
-│   │                    ai-cloudscraper-mcp Server                        │   │
-│   │  ┌─────────────────────────────────────────────────────────────┐   │   │
-│   │  │  Tool Registry (12 tools)                                    │   │   │
-│   │  │  ├─ scrape / scrape_async / batch_scrape                    │   │   │
-│   │  │  ├─ warm_get / warm_batch_get  ◄── Progressive trust build  │   │   │
-│   │  │  ├─ solve_challenge           ◄── Manual challenge solving  │   │   │
-│   │  │  ├─ detect_challenge          ◄── Challenge type detection  │   │   │
-│   │  │  ├─ get/set/clear_cookies     ◄── Session persistence      │   │   │
-│   │  │  ├─ configure_scraper         ◄── Full bypass configuration │   │   │
-│   │  │  └─ get_metrics               ◄── Performance monitoring   │   │   │
-│   │  └─────────────────────────────────────────────────────────────┘   │   │
-│   └────────────────────────────┬──────────────────────────────────────┘   │
-│                                │                                           │
-│        ┌───────────────────────┼───────────────────────┐                  │
-│        ▼                       ▼                       ▼                  │
-│ ┌─────────────┐        ┌─────────────┐        ┌─────────────┐           │
-│ │   Sync      │        │   Async     │        │  Browser    │           │
-│ │   Requests  │        │   aiohttp   │        │  Automation │           │
-│ │  (cloudscraper)     │  (async_     │        │ (Playwright │           │
-│ │   v3.9+)    │        │  cloudscraper)       │  / Parkour) │           │
-│ └──────┬──────┘        └──────┬──────┘        └──────┬──────┘           │
-│        │                      │                      │                   │
-│        ▼                      ▼                      ▼                   │
-│ ┌─────────────────────────────────────────────────────────────────────┐   │
-│ │                    Cloudflare Bypass Engine                          │   │
-│ │  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌─────────────┐   │   │
-│ │  │ TLS         │ │ Anti-Detect │ │ ML          │ │ Adaptive    │   │   │
-│ │  │ Fingerprint │ │ (Canvas/    │ │ Optimization│ │ Timing      │   │   │
-│ │  │ (Chrome/FF/ │ │  WebGL/VP)   │ │             │ │             │   │   │
-│ │  │  Safari/Ed) │ │             │ │             │ │             │   │   │
-│ │  └─────────────┘ └─────────────┘ └─────────────┘ └─────────────┘   │   │
-│ └─────────────────────────────────────────────────────────────────────┘   │
-│                                                                              │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
+![ai-cloudscraper-mcp Architecture](ai-cloudscraper-mcp.webp)
 
 This package includes an MCP (Model Context Protocol) server that exposes Cloudflare bypass capabilities as callable tools. Works with **any MCP-compatible agent**:
 

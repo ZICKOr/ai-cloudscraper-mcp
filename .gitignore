@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+test_mcp.ps1
+out.txt
+err.txt
