@@ -60,87 +60,62 @@ Write-Host "[ai-cloudscraper-mcp] Detecting and configuring agents..."
 
 $configured = @()
 
-# OpenCode
+# --- configure MCP for detected agents ---------------------------------------
+function ConvertTo-Hashtable {
+    param($obj)
+    if (-not $obj) { return @{} }
+    if ($obj -is [System.Collections.Hashtable]) { return $obj }
+    $ht = @{}
+    foreach ($prop in $obj.PSObject.Properties) { $ht[$prop.Name] = $prop.Value }
+    return $ht
+}
+
+function Configure-McpServer {
+    param($configPath, $serverKey, $serverConfig)
+    if (-not (Test-Path $configPath)) { return $false }
+    Write-Host "[ai-cloudscraper-mcp] Found config at $configPath"
+    $json = Get-Content $configPath -Raw | ConvertFrom-Json
+    $servers = if ($json.$serverKey) { ConvertTo-Hashtable $json.$serverKey } else { @{} }
+    $servers["ai-cloudscraper"] = $serverConfig
+    $json.$serverKey = $servers
+    $json | ConvertTo-Json -Depth 10 | Set-Content $configPath
+    return $true
+}
+
+# OpenCode (servers directly under 'mcp')
 $opencodeConfig = "$env:USERPROFILE\.config\opencode\opencode.json"
-if (Test-Path $opencodeConfig) {
-    Write-Host "[ai-cloudscraper-mcp] Found OpenCode config at $opencodeConfig"
-    $json = Get-Content $opencodeConfig -Raw | ConvertFrom-Json
-    if (-not $json.mcp) { $json.mcp = @{} }
-    # OpenCode stores servers directly under mcp, not mcp.servers
-    # Convert PSObject to hashtable
-    $mcp = @{}
-    if ($json.mcp -is [System.Collections.Hashtable]) {
-        $mcp = $json.mcp
-    } elseif ($json.mcp) {
-        foreach ($prop in $json.mcp.PSObject.Properties) {
-            $mcp[$prop.Name] = $prop.Value
-        }
-    }
-    $mcp["ai-cloudscraper"] = @{
-        type = "local"
-        command = @("ai-cloudscraper-mcp")
-        enabled = $true
-    }
-    $json.mcp = $mcp
-    $json | ConvertTo-Json -Depth 10 | Set-Content $opencodeConfig
+if (Configure-McpServer $opencodeConfig "mcp" @{type="local"; command=@("ai-cloudscraper-mcp"); enabled=$true}) {
     $configured += "OpenCode"
     Write-Host "[ai-cloudscraper-mcp] Configured OpenCode" -ForegroundColor Green
 }
 
 # Claude Desktop
-$claudeConfigWin = "$env:APPDATA\Claude\claude_desktop_config.json"
-$claudeConfigMac = "$env:HOME/Library/Application Support/Claude/claude_desktop_config.json"
-$claudeConfig = if (Test-Path $claudeConfigWin) { $claudeConfigWin } elseif (Test-Path $claudeConfigMac) { $claudeConfigMac } else { $null }
-if ($claudeConfig) {
-    Write-Host "[ai-cloudscraper-mcp] Found Claude Desktop config at $claudeConfig"
-    $json = if (Test-Path $claudeConfig) { Get-Content $claudeConfig -Raw | ConvertFrom-Json } else { @{} }
-    if (-not $json.mcpServers) { $json.mcpServers = @{} }
-    $json.mcpServers["ai-cloudscraper"] = @{
-        command = "ai-cloudscraper-mcp"
-    }
-    $json | ConvertTo-Json -Depth 10 | Set-Content $claudeConfig
+$claudeConfig = @(
+    "$env:APPDATA\Claude\claude_desktop_config.json",
+    "$env:HOME\Library\Application Support\Claude\claude_desktop_config.json"
+) | Where-Object { Test-Path $_ } | Select-Object -First 1
+if ($claudeConfig -and (Configure-McpServer $claudeConfig "mcpServers" @{command="ai-cloudscraper-mcp"})) {
     $configured += "Claude Desktop"
     Write-Host "[ai-cloudscraper-mcp] Configured Claude Desktop" -ForegroundColor Green
 }
 
 # Cursor
 $cursorConfig = "$env:USERPROFILE\.cursor\mcp.json"
-if (Test-Path $cursorConfig) {
-    Write-Host "[ai-cloudscraper-mcp] Found Cursor config at $cursorConfig"
-    $json = Get-Content $cursorConfig -Raw | ConvertFrom-Json
-    if (-not $json.mcpServers) { $json.mcpServers = @{} }
-    $json.mcpServers["ai-cloudscraper"] = @{
-        command = "ai-cloudscraper-mcp"
-    }
-    $json | ConvertTo-Json -Depth 10 | Set-Content $cursorConfig
+if (Configure-McpServer $cursorConfig "mcpServers" @{command="ai-cloudscraper-mcp"}) {
     $configured += "Cursor"
     Write-Host "[ai-cloudscraper-mcp] Configured Cursor" -ForegroundColor Green
 }
 
 # Continue.dev
 $continueConfig = "$env:USERPROFILE\.continue\config.json"
-if (Test-Path $continueConfig) {
-    Write-Host "[ai-cloudscraper-mcp] Found Continue config at $continueConfig"
-    $json = Get-Content $continueConfig -Raw | ConvertFrom-Json
-    if (-not $json.mcpServers) { $json.mcpServers = @{} }
-    $json.mcpServers["ai-cloudscraper"] = @{
-        command = "ai-cloudscraper-mcp"
-    }
-    $json | ConvertTo-Json -Depth 10 | Set-Content $continueConfig
+if (Configure-McpServer $continueConfig "mcpServers" @{command="ai-cloudscraper-mcp"}) {
     $configured += "Continue.dev"
     Write-Host "[ai-cloudscraper-mcp] Configured Continue.dev" -ForegroundColor Green
 }
 
-# VS Code (if using MCP extension)
+# VS Code
 $vscodeConfig = "$env:USERPROFILE\.vscode\mcp.json"
-if (Test-Path $vscodeConfig) {
-    Write-Host "[ai-cloudscraper-mcp] Found VS Code config at $vscodeConfig"
-    $json = Get-Content $vscodeConfig -Raw | ConvertFrom-Json
-    if (-not $json.mcpServers) { $json.mcpServers = @{} }
-    $json.mcpServers["ai-cloudscraper"] = @{
-        command = "ai-cloudscraper-mcp"
-    }
-    $json | ConvertTo-Json -Depth 10 | Set-Content $vscodeConfig
+if (Configure-McpServer $vscodeConfig "mcpServers" @{command="ai-cloudscraper-mcp"}) {
     $configured += "VS Code"
     Write-Host "[ai-cloudscraper-mcp] Configured VS Code" -ForegroundColor Green
 }
