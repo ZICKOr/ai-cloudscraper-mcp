@@ -66,8 +66,8 @@ if (Test-Path $opencodeConfig) {
     Write-Host "[ai-cloudscraper-mcp] Found OpenCode config at $opencodeConfig"
     $json = Get-Content $opencodeConfig -Raw | ConvertFrom-Json
     if (-not $json.mcp) { $json.mcp = @{} }
-    if (-not $json.mcp.servers) { $json.mcp.servers = @{} }
-    $json.mcp.servers["ai-cloudscraper"] = @{
+    # OpenCode stores servers directly under mcp, not mcp.servers
+    $json.mcp["ai-cloudscraper"] = @{
         type = "local"
         command = @("ai-cloudscraper-mcp")
         enabled = $true
