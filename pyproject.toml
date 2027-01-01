@@ -63,15 +63,15 @@ all = [
 ]
 
 [project.scripts]
-ai-cloudscraper-mcp = "mcp_server:main"
+ai-cloudscraper-mcp = "mcp_server:cli"
 
 [project.urls]
 Homepage = "https://github.com/ZICKOr/ai-cloudscraper-mcp"
 Repository = "https://github.com/ZICKOr/ai-cloudscraper-mcp.git"
 Issues = "https://github.com/ZICKOr/ai-cloudscraper-mcp/issues"
 
-[tool.setuptools.packages.find]
-include = ["*"]
+[tool.setuptools]
+py-modules = ["mcp_server"]
 
 [tool.black]
 line-length = 88
