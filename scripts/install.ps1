@@ -67,9 +67,15 @@ if (Test-Path $opencodeConfig) {
     $json = Get-Content $opencodeConfig -Raw | ConvertFrom-Json
     if (-not $json.mcp) { $json.mcp = @{} }
     # OpenCode stores servers directly under mcp, not mcp.servers
-    # Convert to hashtable for indexing
-    $mcp = $json.mcp
-    if ($mcp -isnot [System.Collections.Hashtable]) { $mcp = @{} + $mcp }
+    # Convert PSObject to hashtable
+    $mcp = @{}
+    if ($json.mcp -is [System.Collections.Hashtable]) {
+        $mcp = $json.mcp
+    } elseif ($json.mcp) {
+        foreach ($prop in $json.mcp.PSObject.Properties) {
+            $mcp[$prop.Name] = $prop.Value
+        }
+    }
     $mcp["ai-cloudscraper"] = @{
         type = "local"
         command = @("ai-cloudscraper-mcp")
