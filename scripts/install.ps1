@@ -46,8 +46,8 @@ if (-not $pip) { Fail "pip not found. Ensure Python includes pip." }
 Write-Host "[ai-cloudscraper-mcp] pip found" -ForegroundColor Green
 
 # --- install package ---------------------------------------------------------
-Write-Host "[ai-cloudscraper-mcp] Installing package via pip..."
-$installArgs = @('install', '--upgrade', 'ai-cloudscraper-mcp')
+Write-Host "[ai-cloudscraper-mcp] Installing package via pip from GitHub..."
+$installArgs = @('install', '--upgrade', 'git+https://github.com/ZICKOr/ai-cloudscraper-mcp.git')
 if ((Run $pip.Source $installArgs (Get-Location) -Quiet) -ne 0) { Fail "pip install failed." }
 
 # Verify installation

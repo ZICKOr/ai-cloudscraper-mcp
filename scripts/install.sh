@@ -48,8 +48,8 @@ done
 ok "pip found at $(command -v "$PIP_CMD")"
 
 # --- install package ---------------------------------------------------------
-log "Installing package via pip..."
-"$PIP_CMD" install --upgrade ai-cloudscraper-mcp || fail "pip install failed."
+log "Installing package via pip from GitHub..."
+"$PIP_CMD" install --upgrade "git+https://github.com/ZICKOr/ai-cloudscraper-mcp.git" || fail "pip install failed."
 
 # Verify installation
 "$PYTHON_CMD" -c "import mcp_server; print('OK')" >/dev/null 2>&1 || fail "Installation verification failed."
