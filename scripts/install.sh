@@ -96,7 +96,7 @@ with open('$config_file', 'w') as f:
 OPENCODE_CONFIG="$HOME/.config/opencode/opencode.json"
 if [[ -f "$OPENCODE_CONFIG" ]]; then
     log "Found OpenCode config at $OPENCODE_CONFIG"
-    add_mcp_server "$OPENCODE_CONFIG" "mcp.servers" "ai-cloudscraper" '{"type":"local","command":["ai-cloudscraper-mcp"],"enabled":true}' \
+    add_mcp_server "$OPENCODE_CONFIG" "mcp" "ai-cloudscraper" '{"type":"local","command":["ai-cloudscraper-mcp"],"enabled":true}' \
         && CONFIGURED+=("OpenCode") && ok "Configured OpenCode"
 fi
 

@@ -12,6 +12,45 @@ This package includes an MCP (Model Context Protocol) server that exposes Cloudf
 - **Continue.dev** (via config)
 - **Any custom MCP client**
 
+## Why use this MCP?
+
+AI agents normally fail on Cloudflare-protected pages. When an agent runs `curl` or `requests` it receives a **403 / 503 "Just a moment..."** challenge page instead of the content. This MCP gives the agent a tool it can call to get the real page.
+
+### Without vs. with
+
+| Situation | Without this MCP | With this MCP |
+|-----------|------------------|---------------|
+| Agent fetches a CF-protected page | `curl` → 403 / challenge HTML, agent gives up | `scrape` → real page content |
+| Site uses IUAM / Turnstile / managed challenge | Cannot access | `warm_get` → builds trust, solves challenge |
+| Many protected pages at once | One-by-one, manually | `batch_scrape` / `warm_batch_get` |
+| Session needs cookies across requests | Re-auth every call | `get/set/clear_cookies` |
+| Need to know what blocked the request | Guessing | `detect_challenge` → challenge type |
+
+### Concrete use cases
+
+| Task | Tool |
+|------|------|
+| Read docs / site behind Cloudflare | `scrape` |
+| Scrape many protected pages | `batch_scrape` |
+| Hard site (IUAM / Turnstile / managed) | `warm_get` (visits homepage → easy pages → target) |
+| Need real browser fingerprint masking | `warm_get` with `disguise=true` (ParkourBot) |
+| Keep session cookies across calls | `get_cookies` / `set_cookies` / `clear_cookies` |
+| Diagnose a challenge page | `detect_challenge` |
+| Tune bypass behaviour | `configure_scraper` |
+
+### Why MCP instead of importing the library?
+
+- **Works with any agent** — Claude Desktop, Cursor, OpenCode, Continue get the same 12 tools with no per-agent Python glue.
+- **No code execution needed** — the agent calls a tool instead of writing and running scripts.
+- **State persists** across calls in one session (cookies, scraper configuration, metrics).
+
+### Honest limits
+
+- It does **not** "break" Cloudflare — it uses browser emulation, TLS spoofing, and a real-browser fallback (`warm_get`) to solve challenges the same way a browser would.
+- Sites that block datacenter IPs still need a proxy (`proxy` argument / `rotating_proxies`).
+- Origin errors like **522** (Cloudflare edge → origin timeout) are not fixable from the client.
+- Respect the target site's Terms of Service and `robots.txt`.
+
 ## Installation
 
 ### One-Line Install (Recommended)
@@ -56,17 +95,15 @@ python -m mcp_server
 
 ### OpenCode (Native)
 
-Add to your `~/.config/opencode/opencode.json`:
+OpenCode stores MCP servers **directly under `mcp`** (not under `mcp.servers`). Add to `~/.config/opencode/opencode.json`:
 
 ```json
 {
   "mcp": {
-    "servers": {
-      "ai-cloudscraper": {
-        "type": "local",
-        "command": ["ai-cloudscraper-mcp"],
-        "enabled": true
-      }
+    "ai-cloudscraper": {
+      "type": "local",
+      "command": ["ai-cloudscraper-mcp"],
+      "enabled": true
     }
   }
 }
@@ -77,13 +114,10 @@ Or if installed in a different environment:
 ```json
 {
   "mcp": {
-    "servers": {
-      "ai-cloudscraper": {
-        "type": "local",
-        "command": ["python", "-m", "mcp_server"],
-        "cwd": "/path/to/ai-cloudscraper",
-        "enabled": true
-      }
+    "ai-cloudscraper": {
+      "type": "local",
+      "command": ["python", "-m", "mcp_server"],
+      "enabled": true
     }
   }
 }

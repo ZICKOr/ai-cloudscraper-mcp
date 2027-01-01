@@ -29,6 +29,22 @@ tags:
 
 > **MCP Server for Cloudflare Bypass** — Expose `ai-cloudscraper` as callable tools for any AI agent (OpenCode, Claude Desktop, Cursor, Continue, etc.)
 
+## Why use this MCP?
+
+AI agents normally fail on Cloudflare-protected pages: `curl` / `requests` returns a **403 / 503 "Just a moment..."** challenge instead of content. This MCP gives the agent tools to fetch the real page.
+
+| Task | Without MCP | With MCP |
+|------|-------------|----------|
+| Fetch a CF-protected page | `curl` → 403/challenge, gives up | `scrape` → real content |
+| IUAM / Turnstile / managed challenge | Cannot access | `warm_get` → builds trust, solves challenge |
+| Many protected pages | Manual one-by-one | `batch_scrape` / `warm_batch_get` |
+| Session cookies across calls | Re-auth each time | `get_cookies` / `set_cookies` / `clear_cookies` |
+| Diagnose a blocked request | Guesswork | `detect_challenge` → challenge type |
+
+Why MCP instead of importing the library: works with **any** MCP agent (one install, same 12 tools), no per-agent Python glue, no code execution needed, and state (cookies, config, metrics) persists across calls.
+
+Honest limits: it does not "break" Cloudflare — it uses browser emulation, TLS spoofing, and real-browser fallback to solve challenges legitimately. Datacenter-blocked sites still need a proxy; origin errors like **522** are not fixable client-side. Respect target ToS / `robots.txt`.
+
 ## Architecture
 
 ```
@@ -138,12 +154,10 @@ The installer auto-configures MCP for detected agents. Manual configuration:
 ```json
 {
   "mcp": {
-    "servers": {
-      "ai-cloudscraper": {
-        "type": "local",
-        "command": ["ai-cloudscraper-mcp"],
-        "enabled": true
-      }
+    "ai-cloudscraper": {
+      "type": "local",
+      "command": ["ai-cloudscraper-mcp"],
+      "enabled": true
     }
   }
 }
